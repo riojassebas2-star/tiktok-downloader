@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Downloader Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+    h1 { text-align: center; color: #1f2937; margin-bottom: 8px; font-size: 1.8rem; }
+    .subtitle { text-align: center; color: #6b7280; margin-bottom: 32px; }
+    
+    .input-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #374151; }
+    input[type="url"] {
+      width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb;
+      border-radius: 10px; font-size: 1rem; transition: border-color 0.2s;
+    }
+    input[type="url"]:focus { outline: none; border-color: #667eea; }
+    
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .option-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .option-card:hover { border-color: #667eea; }
+    .option-card.selected { border-color: #667eea; background: #f0f4ff; }
+    .option-card input { display: none; }
+    .option-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .option-title { font-weight: 600; color: #1f2937; }
+    .option-desc { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+    
+    .toggle-group { margin-bottom: 24px; }
+    .toggle-label {
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .toggle {
+      width: 48px; height: 28px; background: #e5e7eb; border-radius: 14px;
+      position: relative; transition: background 0.2s;
+    }
+    .toggle input { display: none; }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 22px; height: 22px; background: white; border-radius: 50%;
+      transition: transform 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .toggle input:checked + .toggle { background: #667eea; }
+    .toggle input:checked + .toggle::after { transform: translateX(20px); }
+    .toggle-text { font-weight: 500; color: #374151; }
+    .toggle-hint { font-size: 0.8rem; color: #9ca3af; margin-left: auto; }
+    
+    .btn {
+      width: 100%; padding: 16px; border: none; border-radius: 12px;
+      font-size: 1.1rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.4); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn .spinner { display: none; width: 20px; height: 20px; border: 2px solid transparent; border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .btn.loading .btn-text { display: none; }
+    .btn.loading .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .status { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; }
+    .status.show { display: block; }
+    .status.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .status.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    
+    .video-preview { display: none; margin-top: 20px; }
+    .video-preview.show { display: block; }
+    .video-preview video { width: 100%; border-radius: 10px; background: #f3f4f6; }
+    .video-info { margin-top: 12px; display: grid; gap: 8px; }
+    .info-row { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .info-label { color: #6b7280; }
+    .info-value { font-weight: 500; color: #1f2937; }
+    
+    .footer { text-align: center; margin-top: 24px; color: #9ca3af; font-size: 0.8rem; }
+    .footer a { color: #667eea; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 TikTok Downloader Pro</h1>
+    <p class="subtitle">Sin marca de agua • Quita outro automático • Convierte a MP3</p>
+    
+    <div class="input-group">
+      <label for="urlInput">🔗 Enlace del video TikTok</label>
+      <input type="url" id="urlInput" placeholder="https://www.tiktok.com/@usuario/video/1234567890" required>
+    </div>
+    
+    <div class="options">
+      <div class="option-card selected" data-format="mp4">
+        <div class="option-icon">🎬</div>
+        <div class="option-title">Video MP4</div>
+        <div class="option-desc">Sin marca de agua</div>
+        <input type="radio" name="format" value="mp4" checked>
+      </div>
+      <div class="option-card" data-format="mp3">
+        <div class="option-icon">🎵</div>
+        <div class="option-title">Audio MP3</div>
+        <div class="option-desc">192 kbps</div>
+        <input type="radio" name="format" value="mp3">
+      </div>
+    </div>
+    
+    <div class="toggle-group">
+      <label class="toggle-label">
+        <span class="toggle-text">✂️ Quitar outro final (últimos 3s)</span>
+        <input type="checkbox" id="removeOutro" checked>
+        <div class="toggle"><input type="checkbox" id="removeOutroToggle" checked></div>
+        <span class="toggle-hint">Auto</span>
+      </label>
+    </div>
+    
+    <button class="btn btn-primary" id="downloadBtn">
+      <span class="btn-text">⬇️ Descargar</span>
+      <span class="spinner"></span>
+    </button>
+    
+    <div class="status" id="status"></div>
+    
+    <div class="video-preview" id="videoPreview">
+      <video id="previewVideo" controls preload="metadata"></video>
+      <div class="video-info">
+        <div class="info-row"><span class="info-label">👤 Autor:</span><span class="info-value" id="infoAuthor">-</span></div>
+        <div class="info-row"><span class="info-label">⏱️ Duración:</span><span class="info-value" id="infoDuration">-</span></div>
+        <div class="info-row"><span class="info-label">📝 Descripción:</span><span class="info-value" id="infoDesc">-</span></div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      Hecho para uso personal • <a href="https://railway.app" target="_blank">Hosted on Railway</a>
+    </div>
+  </div>
+
+  <script>
+    // Estado
+    let selectedFormat = 'mp4';
+    
+    // Elementos
+    const urlInput = document.getElementById('urlInput');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const statusEl = document.getElementById('status');
+    const videoPreview = document.getElementById('videoPreview');
+    const previewVideo = document.getElementById('previewVideo');
+    const removeOutroCheckbox = document.getElementById('removeOutro');
+    const removeOutroToggle = document.getElementById('removeOutroToggle');
+    
+    // Sync checkboxes
+    removeOutroCheckbox.addEventListener('change', () => {
+      removeOutroToggle.checked = removeOutroCheckbox.checked;
+    });
+    removeOutroToggle.addEventListener('change', () => {
+      removeOutroCheckbox.checked = removeOutroToggle.checked;
+    });
+    
+    // Selección de formato
+    document.querySelectorAll('.option-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedFormat = card.dataset.format;
+        card.querySelector('input').checked = true;
+        
+        // Mostrar/ocultar opción de quitar outro (solo para video)
+        document.querySelector('.toggle-group').style.display = selectedFormat === 'mp4' ? 'block' : 'none';
+      });
+    });
+    
+    // Validar URL TikTok
+    function isValidTikTokUrl(url) {
+      return /tiktok\.com\/.*\/video\/\d+/.test(url) || /vm\.tiktok\.com/.test(url) || /vt\.tiktok\.com/.test(url);
+    }
+    
+    // Mostrar estado
+    function showStatus(message, type = 'info') {
+      statusEl.textContent = message;
+      statusEl.className = `status show ${type}`;
+    }
+    
+    function hideStatus() {
+      statusEl.classList.remove('show');
+    }
+    
+    // Formatear duración
+    function formatDuration(seconds) {
+      if (!seconds) return '-';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    // Obtener info del video
+    async function fetchVideoInfo(url) {
+      try {
+        const res = await fetch('/api/video-info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error obteniendo info');
+        return data;
+      } catch (err) {
+        throw new Error(err.message);
+      }
+    }
+    
+    // Descargar archivo
+    async function downloadFile(url, format, removeOutro) {
+      const res = await fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, format, removeOutro })
+      });
+      
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Error en la descarga');
+      }
+      
+      const blob = await res.blob();
+      const filename = res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] || `tiktok.${format}`;
+      
+      // Crear link de descarga
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    }
+    
+    // Evento principal
+    downloadBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      
+      if (!url || !isValidTikTokUrl(url)) {
+        showStatus('❌ Por favor ingresa un enlace válido de TikTok', 'error');
+        return;
+      }
+      
+      // UI loading
+      downloadBtn.classList.add('loading');
+      downloadBtn.disabled = true;
+      hideStatus();
+      videoPreview.classList.remove('show');
+      
+      try {
+        // 1. Obtener info
+        showStatus('🔍 Obteniendo información del video...', 'info');
+        const info = await fetchVideoInfo(url);
+        
+        // Mostrar preview
+        previewVideo.src = info.playUrl;
+        document.getElementById('infoAuthor').textContent = `@${info.author}`;
+        document.getElementById('infoDuration').textContent = formatDuration(info.duration);
+        document.getElementById('infoDesc').textContent = info.desc?.substring(0, 100) + (info.desc?.length > 100 ? '...' : '') || '-';
+        videoPreview.classList.add('show');
+        
+        // 2. Descargar y procesar
+        showStatus(`⚙️ Procesando ${selectedFormat.toUpperCase()}...`, 'info');
+        await downloadFile(url, selectedFormat, removeOutroCheckbox.checked && selectedFormat === 'mp4');
+        
+        showStatus(`✅ ¡${selectedFormat.toUpperCase()} descargado correctamente!`, 'success');
+        
+      } catch (error) {
+        console.error(error);
+        showStatus(`❌ ${error.message}`, 'error');
+      } finally {
+        downloadBtn.classList.remove('loading');
+        downloadBtn.disabled = false;
+      }
+    });
+    
+    // Enter para descargar
+    urlInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') downloadBtn.click();
+    });
+    
+    // Focus al cargar
+    urlInput.focus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "tiktok-downloader",
+  "version": "1.0.0",
+  "description": "Descargador TikTok sin marca de agua + conversor MP3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "tiktok-scraper": "^1.4.43",
+    "fluent-ffmpeg": "^2.1.2",
+    "cors": "^2.8.5",
+    "axios": "^1.6.2",
+    "uuid": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
